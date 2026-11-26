@@ -1,48 +1,53 @@
 # Neural network from scratch (C++)
 
-A neural network that reads handwritten digits, written in plain C++ with **no ML libraries**. The matrix math, forward pass, backpropagation and training loop are all my own code. Only the C++ standard library is used.
+This is a small program that learns to read handwritten numbers (0 to 9). I made it in C++ without any machine learning library. The math for it is all in the code. It only uses what C++ already comes with.
 
-**Result: 96.84% accuracy** on the 10,000 MNIST test images (images the network never trained on), after 5 epochs, about 1.8 seconds per epoch on a MacBook.
+It gets **96.84%** right on pictures it has never seen before.
 
-## Why I built this
+## Why I made this
 
-Most ML code is a few lines of PyTorch. I wanted to know what actually happens inside those lines, so I rebuilt the pieces by hand: how a layer is just a matrix multiplication, how an error is traced backwards through the network, and how the weights get nudged to reduce it.
+I kept hearing "just use PyTorch". I wanted to see what is inside instead of treating it like magic. It turns out it is mostly multiplying grids of numbers, plus a little bit of school calculus.
+
+I made this while I was learning. I used Claude (an AI) to explain the parts I got stuck on.
 
 ## How it works
 
-```
-784 pixels  ->  128 hidden neurons (ReLU)  ->  10 outputs (softmax)
-```
+Each picture is 28 by 28 tiny dots, so that is 784 numbers (how bright each dot is). The program takes those 784 numbers and gives back 10 scores, one for each digit. The biggest score is its answer.
 
-1. **Forward pass:** a batch of 64 images becomes a 64 x 784 matrix, which is multiplied by the weight matrices to produce 10 probabilities per image.
-2. **Loss:** cross-entropy measures how much probability the network gave to the correct digit.
-3. **Backpropagation:** the error flows backwards through the layers using the chain rule, giving a gradient for each of the 101,770 weights.
-4. **Gradient descent:** every weight moves a small step (learning rate 0.1) in the direction that lowers the loss.
+At the start, the program's own numbers are random, so it guesses badly. Then it practices:
 
-Details: He weight initialization, mini-batches of 64, data reshuffled every epoch, softmax computed with the max subtracted to avoid overflow.
+1. It guesses on 64 pictures.
+2. It checks how wrong it was.
+3. It works out which of its numbers caused the mistakes. This part is called backpropagation.
+4. It changes each number a tiny bit so it is less wrong next time.
+
+It does this again and again. After 5 rounds over all 60,000 training pictures, it gets almost 97 out of 100 right.
+
+A few words I use:
+- **epoch**: one full round over all the training pictures
+- **loss**: a score for how wrong it is. Lower is better.
+- **test pictures**: 10,000 pictures it never practiced on. The 96.84% is measured on these, so it can't cheat by remembering.
 
 ## Files
 
-| File | What it does |
-|---|---|
-| `matrix.h` | Matrix class: multiply, transpose, element-wise ops, bias add |
-| `network.h` | The network: forward pass, backpropagation, weight update |
-| `mnist.h` | Reads the MNIST binary (IDX) file format |
-| `main.cpp` | Trains on MNIST and prints accuracy each epoch |
-| `xor_test.cpp` | Sanity check: learns XOR, which a single neuron cannot |
-| `download_mnist.sh` | Downloads the dataset |
+- `matrix.h`: the grid-of-numbers code (multiply, add, flip)
+- `network.h`: the network itself, the guessing and the learning
+- `mnist.h`: reads the picture files
+- `main.cpp`: trains the network and prints how well it does
+- `xor_test.cpp`: a tiny test to check the learning really works
+- `download_mnist.sh`: downloads the pictures
 
-## Run it
+## How to run it
 
-Needs a C++17 compiler (`clang++` or `g++`).
+You need a C++ compiler (`clang++` or `g++`).
 
-```bash
+```
 ./download_mnist.sh
 clang++ -std=c++17 -O2 -Wall -Wextra main.cpp -o main
 ./main data 5
 ```
 
-Sample output:
+What I got on my MacBook:
 
 ```
 epoch 1  loss 0.360774  test accuracy 93.24%  (1.77s)
@@ -52,32 +57,40 @@ epoch 4  loss 0.118869  test accuracy 96.26%  (1.77s)
 epoch 5  loss 0.100151  test accuracy 96.84%  (1.77s)
 ```
 
-Run the XOR check with:
+To run the small XOR test:
 
-```bash
+```
 clang++ -std=c++17 -O2 xor_test.cpp -o xor_test && ./xor_test
 ```
 
-## Experiments
+## Things I tried
 
-Changes I tried, one at a time (baseline: 128 hidden neurons, learning rate 0.1, 5 epochs):
+I changed one thing at a time and ran it again. (Starting point: 128 middle neurons, learning rate 0.1, 5 epochs.)
 
-| Change | Test accuracy | What I noticed |
+| What I changed | Accuracy | What happened |
 |---|---|---|
-| Baseline | 96.84% | |
-| Learning rate 0.001 | _fill in_ | _fill in_ |
-| Learning rate 5.0 | _fill in_ | _fill in_ |
-| 16 hidden neurons | _fill in_ | _fill in_ |
-| 512 hidden neurons | _fill in_ | _fill in_ |
-| 20 epochs | _fill in_ | _fill in_ |
-| ReLU removed | _fill in_ | _fill in_ |
+| Nothing | 96.84% | |
+| Learning rate 0.001 | | |
+| Learning rate 5.0 | | |
+| 16 middle neurons | | |
+| 512 middle neurons | | |
+| 20 epochs | | |
+| Took out ReLU | | |
 
 ## What I learned
 
-_Write 3 or 4 sentences in your own words after the experiments: what surprised you, what broke, what you'd try next._
+**It learns fast.** After just the first round, which took under 2 seconds, it was already 93% right. I thought it would take a lot longer than that.
 
-## Next steps
+**One neuron is not enough for some problems.** The XOR test is a tiny problem that a single neuron can't solve. It only works because of the middle layer and the ReLU step. Seeing it go from wrong to right was the moment learning started to make sense to me.
 
-- Add a second hidden layer
-- Try momentum or Adam instead of plain gradient descent
-- Use this network as the target for adversarial image attacks (my next project)
+**What broke (not the code, my git):** I made my first commit before I made the `.gitignore` file. So the whole dataset (about 55 MB), my compiled programs, and my editor settings went into git. Adding `.gitignore` afterwards did not take them out. I had to delete the git history and start again before I pushed. Now I always make `.gitignore` first.
+
+**A small mistake:** at one point I pasted a list of file names into the terminal by accident and it said "command not found" seven times.
+
+**Still hard for me:** backpropagation. I can say what it does (it sends the blame for the mistake backwards through the network), but I can't yet work through the math by hand without looking. I'm working on that.
+
+## What I'll try next
+
+- Add a second middle layer and see if it gets better
+- Try a smarter way of changing the numbers (Adam) instead of the simple way
+- Trick this network with tiny changes to pictures that people can't see, and then try to stop that (my next project)
