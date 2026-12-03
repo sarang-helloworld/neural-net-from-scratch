@@ -6,7 +6,6 @@
 #include "network.h"
 #include "mnist.h"
 
-// Build a batch (rows picked by idx[start..end)) from the full dataset.
 static void makeBatch(const Matrix& X, const std::vector<int>& y,
                       const std::vector<int>& idx, std::size_t start, std::size_t end,
                       Matrix& bx, Matrix& by) {
