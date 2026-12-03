@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <stdexcept>
 
-// MNIST files store integers in big-endian byte order.
+
 inline std::uint32_t readBE32(std::ifstream& f) {
     unsigned char b[4];
     f.read(reinterpret_cast<char*>(b), 4);
@@ -13,7 +13,7 @@ inline std::uint32_t readBE32(std::ifstream& f) {
            (std::uint32_t(b[2]) << 8) | std::uint32_t(b[3]);
 }
 
-// Returns (n x 784) matrix with pixels scaled to 0..1.
+
 inline Matrix loadImages(const std::string& path) {
     std::ifstream f(path, std::ios::binary);
     if (!f) throw std::runtime_error("cannot open " + path);
