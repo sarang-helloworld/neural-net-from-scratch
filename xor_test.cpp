@@ -1,5 +1,4 @@
-// Sanity check: can the network learn XOR? (A single neuron can't, so this
-// proves the hidden layer + backprop actually work.)
+
 #include <iostream>
 #include "matrix.h"
 #include "network.h"
