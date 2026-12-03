@@ -1,5 +1,4 @@
 #!/bin/bash
-# Downloads MNIST into ./data and unzips it.
 set -e
 mkdir -p data && cd data
 BASE="https://ossci-datasets.s3.amazonaws.com/mnist"
